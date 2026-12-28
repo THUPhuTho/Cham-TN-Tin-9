@@ -1,4 +1,4 @@
-# Chấm phiếu TA — app chạy trên iPhone
+# Chấm TN Tin 9 — app chạy trên iPhone
 
 App web cài được lên màn hình chính iPhone (PWA), dùng camera để chấm phiếu **Phiếu TLTN Sở GDĐT Phú Thọ** (nhận cả bản in đỏ và bản đen trắng, app tự nhận biết) (40 câu nhiều lựa chọn · 8 câu Đ/S · 6 câu trả lời ngắn · SBD 8 số · mã đề 4 số). Mọi xử lý chạy ngay trên máy, không gửi dữ liệu đi đâu, dùng được khi mất mạng.
 

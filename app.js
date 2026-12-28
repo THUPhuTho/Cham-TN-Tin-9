@@ -87,7 +87,7 @@
     const cards = ex.map(e => `<a class="item" href="#/e/${e.id}/${Object.keys(e.keys).length ? 'scan' : 'key'}">
       <div class="grow"><div class="ttl">${esc(e.name)}</div><div class="sub">${esc([e.subject, e.cls].filter(Boolean).join(' · ') || 'Bài kiểm tra')} · ${Object.keys(e.keys).length} mã đề · ${e.results.length} bài đã chấm</div></div><span class="chev">›</span></a>`).join('');
     const install = (isIOS && !standalone && !G.DB.settings.hideInstall) ? `<div class="card"><div class="row"><div class="grow"><div class="ttl">Cài như một ứng dụng</div><div class="sub">Trong Safari bấm nút Chia sẻ (ô vuông có mũi tên) → “Thêm vào Màn hình chính”.</div></div><button class="ic" data-act="hideInstall">✕</button></div></div>` : '';
-    return `<header class="bar big"><div class="grow"><h1>Chấm phiếu TA</h1><div class="sub">Mẫu phiếu Sở GDĐT Phú Thọ</div></div><button class="ic" data-act="help" aria-label="Hướng dẫn">?</button><button class="ic" data-go="#/settings" aria-label="Cài đặt">⚙︎</button></header>
+    return `<header class="bar big"><div class="grow"><h1>Chấm TN Tin 9</h1><div class="sub">Mẫu phiếu Sở GDĐT Phú Thọ</div></div><button class="ic" data-act="help" aria-label="Hướng dẫn">?</button><button class="ic" data-go="#/settings" aria-label="Cài đặt">⚙︎</button></header>
     <main>${install}
     ${ex.length ? `<div class="card tight">${cards}</div>` : `<div class="card empty"><b>Chưa có bài kiểm tra nào</b>Chấm phiếu chỉ với 3 bước:
       <ol class="steps"><li>Tạo bài kiểm tra</li><li>Nhập đáp án từng mã đề</li><li>Quét phiếu bằng camera</li></ol></div>`}
