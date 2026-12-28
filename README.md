@@ -33,7 +33,7 @@ Dữ liệu (đáp án, kết quả) lưu trong app trên chính chiếc iPhone 
 Điểm luôn tự tính lại khi bạn sửa đáp án, sửa ô hoặc đổi cấu hình bài.
 
 ## 3. Mẹo để nhận dạng chính xác
-- Camera cần thấy **đủ các ô vuông đen ở mép phiếu** (đủ cả 10 ô ở hai bên là tốt nhất; **đề chỉ có Phần I** thì chỉ cần chụp từ đầu phiếu đến hết Phần I, thấy 6 ô phía trên). App chịu được xoay, nghiêng nhẹ, ngược chiều.
+- Camera cần thấy **đủ các ô vuông đen ở mép phiếu** (đủ cả 10 ô ở hai bên là tốt nhất; **đề chỉ có Phần I** thì chỉ cần chụp từ đầu phiếu đến hết Phần I, thấy 6 ô phía trên; **không chấm Phần III** thì chụp đến hết Phần II, thấy 8 ô phía trên). App chịu được xoay, nghiêng nhẹ, ngược chiều.
 - Phiếu phẳng, đủ sáng, tránh bóng tay; cách khoảng 30–40 cm.
 - Nếu máy bỏ sót ô tô nhạt → giảm **Độ nhạy** trong Cài đặt; nếu bắt nhầm vết tẩy/bẩn → tăng.
 

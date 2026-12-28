@@ -101,7 +101,8 @@
       <label class="f"><span>Tên bài kiểm tra</span><input id="fName" maxlength="60" placeholder="VD: Kiểm tra giữa kỳ I" value="${esc(ex ? ex.name : '')}"></label>
       <div class="grid2"><label class="f"><span>Môn</span><input id="fSub" maxlength="30" value="${esc(ex ? ex.subject : '')}"></label>
       <label class="f"><span>Lớp</span><input id="fCls" maxlength="30" value="${esc(ex ? ex.cls : '')}"></label></div>
-      <div class="hint" style="padding-top:0"><b>Số câu và thang điểm</b> (tối đa 40 câu Phần I, 8 câu Phần II, 6 câu Phần III). Đề chỉ có Phần I thì để Phần II, III là 0.</div>
+      <div class="hint" style="padding-top:0"><b>Số câu và thang điểm</b> (tối đa 40 câu Phần I, 8 câu Phần II, 6 câu Phần III). Phần nào không chấm thì để 0.</div>
+      <div class="seg" id="fParts">${[['1', 'Chỉ Phần I'], ['12', 'Phần I + II'], ['123', 'Đủ 3 phần']].map(p => `<button type="button" data-act="parts" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>
       <div class="grid2"><label class="f"><span>Phần I: số câu (0–40)</span><input id="fN1" inputmode="numeric" value="${c.n1}"></label>
       <label class="f"><span>Điểm mỗi câu</span><input id="fP1" inputmode="decimal" value="${fmt(c.pts1)}"></label></div>
       <div class="grid2"><label class="f"><span>Phần II: số câu (0–8)</span><input id="fN2" inputmode="numeric" value="${c.n2}"></label><div></div></div>
@@ -113,14 +114,15 @@
       <div class="sub" id="fMax" style="margin:8px 0 12px"></div>
       <button class="btn primary block" data-act="saveExam" data-id="${ex ? ex.id : ''}">${ex ? 'Lưu' : 'Tạo bài'}</button>
       ${ex ? '<button class="btn danger block" data-act="delExam" data-id="' + ex.id + '">Xoá bài kiểm tra này</button>' : ''}`);
-    const upd = () => { const cc = readCfg(); $('#fMax').textContent = 'Tổng điểm tối đa: ' + fmt(G.maxScore(cc)) + (cc.scale10 ? ' (sẽ quy về 10)' : ''); };
+    const upd = () => { const cc = readCfg(); const on = cc.n3 ? (cc.n2 ? '123' : '') : (cc.n2 ? '12' : '1'); $$('#fParts button', d).forEach(b => b.classList.toggle('on', b.dataset.v === on)); $('#fMax').textContent = 'Tổng điểm tối đa: ' + fmt(G.maxScore(cc)) + (cc.scale10 ? ' (sẽ quy về 10)' : ''); };
     $$('input', d).forEach(i => i.addEventListener('input', upd)); upd();
+    A.parts = (el) => { const v = el.dataset.v, set = (id, on, all) => { $(id).value = on ? (parseInt($(id).value, 10) || all) : 0; }; set('#fN1', true, 40); set('#fN2', v !== '1', 8); set('#fN3', v === '123', 6); upd(); };
     setTimeout(() => { if (!ex) $('#fName').focus(); }, 280);
   }
   function readCfg() {
     const n = (id, lo, hi, def) => { const v = parseInt($(id).value, 10); return isNaN(v) ? def : Math.max(lo, Math.min(hi, v)); };
     const f = (id, def) => { const v = parseNum($(id).value); return isNaN(v) || v < 0 ? def : v; };
-    return { n1: n('#fN1', 0, 40, 40), n2: n('#fN2', 0, 8, 0), n3: n('#fN3', 0, 6, 0), pts1: f('#fP1', 0.25), pts3: f('#fP3', 0.5), p2: [0, 1, 2, 3, 4].map(i => f('#fS' + i, [0, 0.1, 0.25, 0.5, 1][i])), scale10: $('#fScale').checked };
+    return { n1: n('#fN1', 0, 40, 40), n2: n('#fN2', 0, 8, 8), n3: n('#fN3', 0, 6, 0), pts1: f('#fP1', 0.25), pts3: f('#fP3', 0.5), p2: [0, 1, 2, 3, 4].map(i => f('#fS' + i, [0, 0.1, 0.25, 0.5, 1][i])), scale10: $('#fScale').checked };
   }
 
   /* ================= Màn hình: Bài kiểm tra ================= */
@@ -159,7 +161,7 @@
       <button class="btn block" data-act="pickLib" style="margin:0">🖼️ Chọn ảnh từ thư viện (nhiều ảnh)</button></div>
       <div class="stats"><div class="stat"><b>${ex.results.length}</b><span>ĐÃ CHẤM</span></div><div class="stat"><b>${ex.roster.length ? notSub : '–'}</b><span>CHƯA NỘP</span></div><div class="stat"><b>${need}</b><span>CẦN XEM</span></div><div class="stat"><b>${n}</b><span>MÃ ĐỀ</span></div></div>
       <div class="card"><div class="ttl" style="margin-bottom:6px">Mẹo để nhận dạng chính xác</div>
-      <ul class="sub" style="margin:0;padding-left:18px;line-height:1.6;font-size:14px"><li>Đặt phiếu phẳng trên mặt bàn, đủ sáng, tránh bóng đổ.</li><li>${ex.cfg.n2 || ex.cfg.n3 ? 'Camera phải thấy đủ các ô vuông đen ở mép phiếu (cả hai bên).' : 'Đề chỉ có Phần I: chỉ cần chụp từ đầu phiếu đến hết Phần I, thấy đủ 6 ô vuông đen phía trên (3 ô mỗi bên).'}</li><li>Cầm máy song song với mặt phiếu, cách khoảng 30–40 cm.</li><li>Phiếu cần tô bằng bút chì đen (2B) đậm và kín.</li></ul></div>`;
+      <ul class="sub" style="margin:0;padding-left:18px;line-height:1.6;font-size:14px"><li>Đặt phiếu phẳng trên mặt bàn, đủ sáng, tránh bóng đổ.</li><li>${ex.cfg.n3 ? 'Camera phải thấy đủ các ô vuông đen ở mép phiếu (cả hai bên).' : ex.cfg.n2 ? 'Không chấm Phần III: chỉ cần chụp từ đầu phiếu đến hết Phần II, thấy đủ 8 ô vuông đen phía trên (4 ô mỗi bên).' : 'Đề chỉ có Phần I: chỉ cần chụp từ đầu phiếu đến hết Phần I, thấy đủ 6 ô vuông đen phía trên (3 ô mỗi bên).'}</li><li>Cầm máy song song với mặt phiếu, cách khoảng 30–40 cm.</li><li>Phiếu cần tô bằng bút chì đen (2B) đậm và kín.</li></ul></div>`;
   }
 
   /* ----- Tab kết quả ----- */
@@ -308,12 +310,12 @@
   }
   function helpSheet() {
     openSheet(`<h2>Hướng dẫn nhanh</h2><div style="font-size:15px;line-height:1.55">
-      <p><b>1. Tạo bài kiểm tra</b> — đặt tên, chọn số câu mỗi phần và thang điểm (mặc định: chỉ Phần I, 40 câu, 0,25 đ/câu; nếu bật thêm thì Phần II 0,1 – 0,25 – 0,5 – 1 đ theo số ý đúng; Phần III 0,5 đ/câu).</p>
+      <p><b>1. Tạo bài kiểm tra</b> — đặt tên, chọn số câu mỗi phần và thang điểm (mặc định: Phần I 40 câu 0,25 đ/câu và Phần II 8 câu; Phần II 0,1 – 0,25 – 0,5 – 1 đ theo số ý đúng; Phần III 0,5 đ/câu nếu bật; điểm quy về thang 10).</p>
       <p><b>2. Nhập đáp án</b> — tab “Đáp án” → thêm từng mã đề rồi chạm chọn đáp án, hoặc dán chuỗi đáp án ở “Nhập nhanh”, hoặc quét một phiếu đã tô sẵn đáp án.</p>
       <p><b>3. Quét phiếu</b> — tab “Chấm bài” → “Quét bằng camera”. Đưa phiếu vào khung, giữ yên; app tự chụp, chấm và lưu rồi chờ phiếu tiếp theo. Cũng có thể chọn nhiều ảnh từ thư viện.</p>
       <p><b>4. Xem &amp; sửa</b> — bài có cảnh báo (cam) sẽ được gắn “Cần xem”. Mở bài, chạm vào ô để sửa tay.</p>
       <p><b>5. Xuất Excel</b> — tab “Kết quả” → “Xuất bảng điểm Excel” (kèm bảng thống kê tỉ lệ đúng từng câu).</p>
-      <p class="sub">Phiếu cần thấy đủ các ô vuông đen ở mép giấy (đề chỉ có Phần I: 6 ô phía trên là đủ). Mặt sau phiếu (hướng dẫn) không chấm được.</p></div>
+      <p class="sub">Phiếu cần thấy đủ các ô vuông đen ở mép giấy (không chấm Phần III: 8 ô phía trên là đủ; chỉ Phần I: 6 ô). Mặt sau phiếu (hướng dẫn) không chấm được.</p></div>
       <button class="btn primary block" data-act="closeSheet" style="margin-top:8px">Đã hiểu</button>`);
   }
 
@@ -322,8 +324,9 @@
     const an = OMR.analyze(img);
     if (!an.ok) return { err: `Không nhận ra phiếu (thấy ${an.count || 0}/10 ô vuông định vị). Hãy chụp thấy đủ các ô vuông đen ở mép phiếu (chỉ Phần I: ít nhất 6 ô phía trên), đủ sáng, phiếu phẳng.` };
     let cv = OMR.warp(img, an.H, 1.6, an.tpl);
-    if (!ex.cfg.n2 && !ex.cfg.n3) { // chỉ Phần I: lưu ảnh đến hết Phần I
-      const bottom = Math.max(...OMR.positions(an.tpl, an.adj).filter((_, i) => IDX.p1.some(q => q.includes(i))).map(b => b.y)) + 22;
+    if (!ex.cfg.n3) { // không chấm Phần III: chỉ lưu ảnh đến hết phần cuối cùng được chấm
+      const last = new Set((ex.cfg.n2 ? IDX.p2.flat(2) : IDX.p1.flat()));
+      const bottom = Math.max(...OMR.positions(an.tpl, an.adj).filter((_, i) => last.has(i)).map(b => b.y)) + 22;
       const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = Math.min(cv.height, Math.round(bottom * 1.6));
       c2.getContext('2d').drawImage(cv, 0, 0); cv = c2;
     }

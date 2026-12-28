@@ -19,7 +19,7 @@
   }
   function replaceDB(obj) { DB = obj; DB.settings = Object.assign({}, DEF_SET, DB.settings || {}); save(); }
 
-  const defCfg = () => ({ n1: 40, n2: 0, n3: 0, pts1: 0.25, pts3: 0.5, p2: [0, 0.1, 0.25, 0.5, 1], scale10: true });
+  const defCfg = () => ({ n1: 40, n2: 8, n3: 0, pts1: 0.25, pts3: 0.5, p2: [0, 0.1, 0.25, 0.5, 1], scale10: true });
   function newExam(f) { return { id: uid(), name: f.name, subject: f.subject || '', cls: f.cls || '', created: Date.now(), cfg: f.cfg || defCfg(), keys: {}, roster: [], results: [] }; }
   const getExam = (id) => DB.exams.find(e => e.id === id);
   const emptyKey = () => ({ p1: Array(40).fill(''), p2: Array.from({ length: 8 }, () => ['', '', '', '']), p3: Array(6).fill('') });

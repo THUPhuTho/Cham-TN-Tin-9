@@ -34,9 +34,9 @@
   /* Nhóm ô gần nhau để chỉnh lệch cục bộ (giấy cong, nhăn). */
   const GROUPS = [];
   (function () {
-    const g = (ids, range) => GROUPS.push({ ids, range });
-    for (const [c0, c1] of [[0, 4], [4, 8]]) for (const [d0, d1] of [[0, 5], [5, 10]]) { const a = []; for (let c = c0; c < c1; c++) for (let d = d0; d < d1; d++) a.push(IDX.sbd[c][d]); g(a, 0); }
-    for (const [d0, d1] of [[0, 5], [5, 10]]) { const a = []; for (let c = 0; c < 4; c++) for (let d = d0; d < d1; d++) a.push(IDX.made[c][d]); g(a, 0); }
+    const g = (ids, range, idArea) => GROUPS.push({ ids, range, idArea });
+    for (const [c0, c1] of [[0, 4], [4, 8]]) for (const [d0, d1] of [[0, 5], [5, 10]]) { const a = []; for (let c = c0; c < c1; c++) for (let d = d0; d < d1; d++) a.push(IDX.sbd[c][d]); g(a, 2.5, true); }
+    for (const [d0, d1] of [[0, 5], [5, 10]]) { const a = []; for (let c = 0; c < 4; c++) for (let d = d0; d < d1; d++) a.push(IDX.made[c][d]); g(a, 2.5, true); }
     for (let b = 0; b < 4; b++) for (const [r0, r1] of [[0, 5], [5, 10]]) { const a = []; for (let r = r0; r < r1; r++) a.push(...IDX.p1[b * 10 + r]); g(a, 4.5); }
     for (let q = 0; q < 8; q++) g(IDX.p2[q].flat(), 4.5);
     for (let q = 0; q < 6; q++) {
@@ -296,14 +296,14 @@
     return s / RS.length;
   }
   /** Tìm độ lệch (pt) của từng nhóm ô sao cho trùng vòng tròn in nhất. */
-  function refine(G, w, h, H, bub, r, inside) {
+  function refine(G, w, h, H, bub, r, inside, keepIdArea) {
     return GROUPS.map(g => {
       if (!g.ids.every(i => inside[i])) return [0, 0];
       const ids = g.ids.filter((_, k) => k % 2 === 0 || g.ids.length <= 12);
       const score = (dx, dy) => { let s = 0; for (const i of ids) s += ringInk(G, w, h, H, bub[i].x + dx, bub[i].y + dy, r); return -s / ids.length - 0.35 * Math.hypot(dx, dy); };
       let bx = 0, by = 0, bs = score(0, 0) + 0.6;
       const R = g.range;
-      if (!R) return [0, 0]; // vùng SBD/mã đề: đường kẻ ô gây nhiễu, giữ nguyên theo ô định vị
+      if (keepIdArea && g.idArea) return [0, 0]; // phiếu đỏ: chữ số và đường kẻ trong ô SBD/mã đề gây nhiễu
       for (let dx = -R; dx <= R + 1e-6; dx += R / 4) for (let dy = -R; dy <= R + 1e-6; dy += R / 4) { const s = score(dx, dy); if (s > bs) { bs = s; bx = dx; by = dy; } }
       const cx = bx, cy = by;
       for (let dx = -0.6; dx <= 0.61; dx += 0.3) for (let dy = -0.6; dy <= 0.61; dy += 0.3) { const s = score(cx + dx, cy + dy); if (s > bs) { bs = s; bx = cx + dx; by = cy + dy; } }
@@ -314,7 +314,7 @@
   function measure(R_, G, w, h, H, id) {
     const r = TPL[id].r;
     const inside = BUBS[id].map(b => { const p = applyH(H, b.x, b.y); return p[0] >= 3 && p[1] >= 3 && p[0] < w - 4 && p[1] < h - 4; });
-    const adj = refine(G, w, h, H, BUBS[id], r, inside);
+    const adj = refine(G, w, h, H, BUBS[id], r, inside, id === 'do');
     const bub = positions(id, adj);
     const M = new Float32Array(NB), Rg = new Float32Array(NB), Pg = new Float32Array(NB);
     for (let i = 0; i < NB; i++) {
